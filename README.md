@@ -1,8 +1,12 @@
-# DriveSphere — Portfolio Edition 1.0
+# DriveSphere — Portfolio Edition 1.1
 
 **Car rental marketplace, fleet operations and intelligent mobility platform.**
 
 Independent evolution of a second-year team mini-project. DriveSphere is a separate repository; it does not modify or depend on ReelGenAI. Credit the original team members by name once their attribution and permissions are confirmed. No original academic PDF or personal records are included.
+
+## Public showcase
+
+Run `npm run start:showcase` for an isolated, read-only sample marketplace. It supports vehicle search, date-based quotes and smart matching but blocks login, private reads and all data mutations on the server. The full local demo remains available with `DEMO_MODE=1 npm start` (PowerShell: set `$env:DEMO_MODE = '1'` first). See [deployment instructions](docs/DEPLOYMENT.md). A live hosting URL is not yet configured.
 
 ## What works
 
@@ -51,7 +55,7 @@ npm run check
 npm test
 ```
 
-The automated Node integration tests exercise real HTTP requests and an isolated in-memory SQLite database. Original and expanded workflow tests cover role restrictions, concurrent reservation conflicts, maintenance, pricing, payment idempotency, refunds, pickup/return, listing approval, audit and telemetry. See [test checklist](docs/TESTING.md) for browser validation. Browser execution and Docker builds were not verified in the authoring environment. GitHub Actions is configured but remote results must be checked after pushing.
+The automated Node integration tests exercise real HTTP requests and an isolated in-memory SQLite database. Original and expanded workflow tests cover role restrictions, concurrent reservation conflicts, maintenance, pricing, payment idempotency, refunds, pickup/return, listing approval, audit and telemetry. See [test checklist](docs/TESTING.md) for browser validation. The v1.1 API suite covers public-mode isolation as well. A separate Playwright browser smoke suite now runs in GitHub Actions; see [browser verification](docs/TESTING.md). Its new remote results have not yet been verified. Docker was previously verified by v1.0 GitHub Actions; confirm the new release jobs after pushing.
 
 ## Technical choices and limits
 

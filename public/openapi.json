@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "DriveSphere API",
-    "version": "1.0.0",
-    "description": "Local portfolio edition. Payments and location events are simulated. Monetary values use integer paise."
+    "version": "1.1.0",
+    "description": "Local portfolio edition. Payments and location events are simulated. Monetary values use integer paise. Public showcase mode exposes only public catalogue, recommendations, quotes and metadata; private and mutating API requests receive 403."
   },
   "servers": [
     {

@@ -20,3 +20,7 @@
 6. Cloud deployment, load testing, accessibility testing, alerting, recovery and security review.
 
 This repository is independent from ReelGenAI. Preserve meaningful commit history; use PRs and review gates. Do not imply the simulated or rule-based modules are real integrations or learned models.
+
+## v1.1 — public showcase and browser verification
+
+Implemented read-only, in-memory public showcase, dedicated isolation API tests and Playwright CI smoke suite. The public website is not deployed yet. Browser execution must be confirmed remotely; full interactive workflows remain local. Future scalable architecture and genuine learned AI remain separate milestones.

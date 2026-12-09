@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import pkg from '../package.json' with { type: 'json' };
 import { fileURLToPath } from 'node:url';
 import { openDb, hashPassword, verifyPassword } from './db.js';
 import { AppError, assert, dateRange, positiveId, str, availability, tx } from './domain.js';
@@ -22,17 +23,26 @@ function need(user,...roles){assert(user,401,'Please sign in.');assert(!roles.le
 function sessionCookie(res,value,maxAge){res.setHeader('Set-Cookie',`ds_session=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${process.env.COOKIE_SECURE==='1'?'; Secure':''}`);}
 function startSession(db,res,user){const t=randomBytes(32).toString('hex');db.prepare('DELETE FROM sessions WHERE expires_at<=?').run(Date.now());db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(hash(t),user.id,Date.now()+86400000);sessionCookie(res,t,86400);}
 function allowedVehicle(db,user,id){const v=db.prepare('SELECT * FROM vehicles WHERE id=?').get(id);assert(v,404,'Vehicle not found.');assert(user.role==='admin'||v.owner_id===user.id,403,'Vehicle belongs to another owner.');return v;}
-export function createApp({db=openDb(process.env.DATABASE_PATH||'drivesphere.db',process.env.DEMO_MODE==='1')}={}){
+export function createApp({db,showcase=process.env.SHOWCASE_MODE==='1'}={}){
+  // Public preview must never open a user's persistent database or enable shared demo logins.
+  if(showcase&&db)throw new Error('Showcase requires its own isolated in-memory database.');
+  const demo=!showcase&&process.env.DEMO_MODE==='1';
+  db=showcase?openDb(':memory:',true):db??openDb(process.env.DATABASE_PATH||'drivesphere.db',demo);
   const attempts=new Map();
   const server=createServer(async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
     try{
       const u=new URL(req.url,'http://localhost');const p=u.pathname,m=req.method;
       if(m==='GET'&&staticFiles[p]){const [file,type]=staticFiles[p];const data=await readFile(new URL(file,publicRoot));res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache'});return res.end(data);}
+      // Fail closed: explicitly allow only the public catalogue and metadata in showcase mode.
+      if(showcase){
+        const allowed=m==='GET'&&(['/api/health','/api/config','/api/me','/api/vehicles','/api/recommendations'].includes(p)||/^\/api\/vehicles\/\d+\/quote$/.test(p));
+        assert(allowed,403,'Public showcase is read-only. Run the local demo for account and rental workflows.');
+      }
       if(!['GET','HEAD','OPTIONS'].includes(m)){assert(req.headers['sec-fetch-site']!=='cross-site',403,'Cross-site requests are blocked.');if(req.headers.origin){let origin;try{origin=new URL(req.headers.origin);}catch{throw new AppError(403,'Invalid origin.');}assert(origin.host===req.headers.host,403,'Cross-site requests are blocked.');}}
-      const user=currentUser(db,req);
-      if(m==='GET'&&p==='/api/health')return json(res,200,{status:'ok',version:'1.0.0',storage:'sqlite'});
-      if(m==='GET'&&p==='/api/config')return json(res,200,{demo:process.env.DEMO_MODE==='1',payments:'simulation',telemetry:'simulation',recommendations:'rules',version:'1.0.0'});
+      const user=showcase?null:currentUser(db,req);
+      if(m==='GET'&&p==='/api/health')return json(res,200,{status:'ok',version:pkg.version,storage:showcase?'sqlite-memory':'sqlite',mode:showcase?'showcase':'workspace'});
+      if(m==='GET'&&p==='/api/config')return json(res,200,{demo,showcase,payments:'simulation',telemetry:'simulation',recommendations:'rules',version:pkg.version});
       if(m==='GET'&&p==='/api/me')return json(res,200,{user:user||null});
       if(m==='POST'&&(p==='/api/register'||p==='/api/login')){
         const now=Date.now(),ip=req.socket.remoteAddress;for(const [k,v] of attempts)if(v.until<now)attempts.delete(k);
@@ -82,4 +92,10 @@ export function createApp({db=openDb(process.env.DATABASE_PATH||'drivesphere.db'
     }catch(e){if(!(e instanceof AppError))console.error(e);if(!res.headersSent)json(res,e instanceof AppError?e.status:500,{error:e instanceof AppError?e.message:'Internal server error.'});else res.end();}
   });return {server,db};
 }
-if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){const {server,db}=createApp();const port=Number(process.env.PORT||3000);server.listen(port,()=>console.log(`DriveSphere running on http://localhost:${port}`));for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>{db.close();process.exit(0);}));}
+export function startServer(options={}){
+  const {server,db}=createApp(options);const port=Number(process.env.PORT||3000);
+  server.listen(port,()=>console.log(`DriveSphere running on http://localhost:${port}`));
+  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close(()=>{db.close();process.exit(0);}));
+  return server;
+}
+if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1])startServer();
