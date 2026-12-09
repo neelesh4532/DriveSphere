@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DEMO_MODE: "1"
+      DATABASE_PATH: /data/drivesphere.db
+    volumes:
+      - drivesphere-data:/data
+volumes:
+  drivesphere-data:
