@@ -1,11 +1,30 @@
 name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22', '24']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: ${{ matrix.node }}
+      - run: npm run check
       - run: npm test
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t drivesphere-ci .
+      - run: |
+          docker run -d --name drivesphere-ci -p 127.0.0.1:3000:3000 -e DEMO_MODE=1 drivesphere-ci
+          trap 'docker logs drivesphere-ci; docker rm -f drivesphere-ci' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:3000/api/health; then exit 0; fi
+            sleep 1
+          done
+          exit 1

@@ -1,61 +1,60 @@
-# DriveSphere
+# DriveSphere — Portfolio Edition 1.0
 
-**Car rental, fleet management and intelligent mobility platform.**
+**Car rental marketplace, fleet operations and intelligent mobility platform.**
 
-Independent evolution of a second-year car rental mini-project. This repository is not part of ReelGenAI. The original college project was a team effort; this repository should credit the original contributors in its project history before publication.
+Independent evolution of a second-year team mini-project. DriveSphere is a separate repository; it does not modify or depend on ReelGenAI. Credit the original team members by name once their attribution and permissions are confirmed. No original academic PDF or personal records are included.
 
-## Status: v0.1 local development preview
+## What works
 
-This is a working first milestone, not a completed production system. Current features:
-
-- Responsive customer-facing vehicle marketplace, with city, category, EV and date filters.
-- Registration, sign-in and sign-out; customer, owner and administrator permissions.
-- Server-calculated reservation prices in integer paise, with transactional protection against overlapping reservations and maintenance windows. Return dates are exclusive.
-- Customer booking history and cancellation before pickup day.
-- Owner vehicle listing, booking ledger, maintenance scheduling and aggregate booked value; admin read access across the fleet.
-- Persistent SQLite database, demo data, API integration tests, Docker configuration and GitHub Actions workflow.
-
-No actual payment is collected. Vehicle images are illustrative SVGs, sample prices are fictional, and booked value is not realized revenue. The intelligence engine, identity verification, live GPS, payments, payouts and advanced analytics are roadmap items.
+- Responsive customer marketplace with date, city, vehicle-type and EV filters; transparent server-generated rental quotes and refundable deposits.
+- Cookie-based authentication, salted scrypt password hashing, customer/owner/admin role checks, isolated booking and fleet records.
+- Transactional date-based reservation and maintenance conflict prevention, adjacent bookings, authoritative integer-paise prices and stale-quote protection.
+- Partner applications and admin approval of owner accounts and vehicle listings.
+- Rental operations: confirmed reservation → simulated payment → pickup with odometer → return with mileage/damage notes → simulated deposit refund and owner credit. Cancellation before pickup refunds all simulated charges.
+- Idempotent append-only sandbox ledger, downloadable reservation statements and 85% owner-credit example (15% platform commission assumption). No real transactions.
+- Explainable rule-based recommendation ranking by passenger capacity, price, preference and estimated tailpipe emissions; bounded demand-based pricing (1×, 1.15×, 1.30×), using actual reservation windows. Not a trained AI model.
+- Fleet dashboard: booked value, simulated collected amounts, owner credits, 30-day booking utilization, maintenance windows, service thresholds and simulated geofence events.
+- Admin dashboard: account/listing reviews, audit activity, role counts. OpenAPI contract at `/openapi.json`.
+- SQLite migration from v0.1, API integration tests, Dockerfile, Docker Compose and GitHub Actions configuration.
 
 ## Run locally (Windows PowerShell)
 
-Requirements: Node.js 22.13+ (the project uses `node:sqlite`), Git for version control. No npm package downloads are needed.
+Requires Node.js 22.13 or newer. Node 22's built-in SQLite emits an experimental warning; no packages or API keys are required.
 
 ```powershell
 $env:DEMO_MODE = '1'
 npm start
 ```
 
-Open http://localhost:3000. Sign in using the local demo buttons, or use `customer@example.test`, `owner@example.test` or `admin@example.test` with password `DemoPass123!`.
+Open <http://localhost:3000>. Select the role buttons in the sign-in dialog. Demo users:
 
-For macOS/Linux: `DEMO_MODE=1 npm start`.
+| Role | Email | Password |
+|---|---|---|
+| Customer | customer@example.test | DemoPass123! |
+| Owner | owner@example.test | DemoPass123! |
+| Admin | admin@example.test | DemoPass123! |
 
-For Docker: `docker compose up --build`, then open http://localhost:3000. Docker is optional; Compose binds to localhost. The Docker configuration has not been executed in the authoring environment.
+On macOS/Linux: `DEMO_MODE=1 npm start`. Optional: `docker compose up --build` (binds to localhost). To use `.env`, copy `.env.example` to `.env` and run `node --env-file=.env src/server.js`. To use a separate fresh demo database set `DATABASE_PATH` before startup. Back up old DB before updating; stop the server first. Existing v0.1 data are preserved by additive migration; old bookings have no simulated payment history and remain unpaid unless paid in the new release.
 
-Run tests with `npm test`. The API suite covers authentication, role enforcement, customer isolation, server-side pricing, overlapping and adjacent bookings, maintenance conflicts and invalid dates. Browser smoke testing was blocked by the authoring environment, so verify the UI locally before publishing.
+## Demonstrate a complete rental
 
-Demo accounts are deliberately insecure for production. Do not publish a running deployment with these accounts or a demo database. Set DEMO_MODE=0 and create a fresh database for non-demo development; owner/admin provisioning, password resets, distributed rate limiting, audit logging and additional security hardening must be implemented before public use. `.env.example` documents variables; Node does not automatically read it. To use a local env file, copy it to `.env` and run `node --env-file=.env src/server.js`.
+1. Customer: select pickup **today**, return tomorrow. Reserve a car and simulate payment. A future booking can instead demonstrate cancellation/refund.
+2. Owner: open Reservations, check out the paid reservation during its date window, enter the current odometer, check in with a larger mileage and optional damage note.
+3. Owner: open Fleet to review the credit, utilization, service threshold, maintenance windows and GPS simulation. Enter fictional coordinates around Noida/Delhi/Gurugram (or farther away to trigger a geofence alert).
+4. Customer: register a new example account with no active rentals, submit a partner application. Admin: approve it. Sign in again as the approved owner; add a listing. Admin: approve listing. It now appears in the marketplace.
+5. Customer: expand Smart match and enter sample preferences; compare ranked vehicles and transparent pricing. The system estimates tailpipe emissions, not lifecycle emissions.
 
-## Repository structure
+## Verification
 
-```text
-drivesphere/
-  src/                 HTTP API, database schema, domain logic
-  public/              Responsive browser interface
-  test/                Automated API integration tests
-  docs/                Architecture and product roadmap
-  .github/workflows/   CI configuration
-  Dockerfile
-  compose.yaml
-  package.json
+```powershell
+npm run check
+npm test
 ```
 
-## Development principles
+The automated Node integration tests exercise real HTTP requests and an isolated in-memory SQLite database. Original and expanded workflow tests cover role restrictions, concurrent reservation conflicts, maintenance, pricing, payment idempotency, refunds, pickup/return, listing approval, audit and telemetry. See [test checklist](docs/TESTING.md) for browser validation. Browser execution and Docker builds were not verified in the authoring environment. GitHub Actions is configured but remote results must be checked after pushing.
 
-- Modular monolith first. Separate business domains before adding services.
-- The server is authoritative for permissions, availability and pricing.
-- Use database constraints and transactions to enforce invariants.
-- Keep demonstration behavior separate from production.
-- Never add private keys, live credentials, real identity documents or customer data to GitHub.
+## Technical choices and limits
 
-See [product roadmap](docs/ROADMAP.md) and [architecture](docs/ARCHITECTURE.md).
+Native Node HTTP, modular ES modules, native SQLite and browser JavaScript deliver a reproducible dependency-free portfolio demo. The registry was unreachable during implementation, so the proposed React/TypeScript/Express/PostgreSQL/Prisma rewrite is **not** included. This is a single-instance demo, not a production platform. No live payment gateway, KYC, GPS hardware, trained prediction model, public hosting, customer identity verification, password recovery, real tax invoices or production-grade audit/monitoring infrastructure. A returned reservation retains its original booked time window. An overdue pickup blocks the next handover, but planned availability cannot guarantee an overdue car is physically present. Damage notes do not deduct money. The exclusive owner role cannot also create customer reservations. Demo accounts and simulated data must never be used for a public production service.
+
+See [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md) and [API contract](public/openapi.json). Keep `.env`, database files, real identity documents, customer records and API keys out of Git.
