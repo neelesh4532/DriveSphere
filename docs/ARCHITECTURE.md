@@ -47,3 +47,7 @@ Native SQLite suits the local single-process demo, not a horizontally scaled pro
 ## v1.1 public showcase isolation
 
 `src/showcase.js` starts the same HTTP server with explicit showcase mode. Its database is always newly seeded in memory and cannot be injected from the workspace. Static assets are served normally; only public GET metadata, catalogue, recommendations and vehicle quote routes are allowed. Authentication, private reads and all state mutations fail closed with HTTP 403. The frontend indicates read-only mode and removes the sign-in control. This preview needs neither secrets nor a persistent disk. It is intentionally not a public multi-user booking environment.
+
+## Intelligence Lab (2.0)
+
+`src/intelligence.js` trains a small linear regression using gradient descent on fictional demand indexes. Features: intercept, weekend, seasonal sine, city and category indicators. The first 300 days of the synthetic year form the training split, and the last 65 the holdout. A constant training-mean baseline provides a comparison. Both endpoints are read-only and may be exposed in showcase mode; inputs are validated and outputs contain no account or rental records. Service planning divides distance to next service threshold by assumed daily mileage; it does not predict breakdowns.

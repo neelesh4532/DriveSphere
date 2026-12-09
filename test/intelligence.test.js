@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { trainDemand,demandForecast,serviceProjection } from '../src/intelligence.js';
+import { createApp } from '../src/server.js';
+test('synthetic model beats mean baseline on chronological holdout',()=>{const m=trainDemand();assert.equal(m.training_rows,3600);assert.equal(m.holdout_rows,780);assert.ok(m.mae<m.baseline_mae);});
+test('forecast is deterministic, bounded and seven days long',()=>{const a=demandForecast('Noida','SUV','2026-12-09');assert.deepEqual(a,demandForecast('Noida','SUV','2026-12-09'));assert.equal(a.days.length,7);assert.ok(a.days.every(d=>d.demand_index>=0&&d.demand_index<=100));assert.throws(()=>demandForecast('Noida','SUV','2026-02-30'));});
+test('service projection handles due and future maintenance',()=>{assert.equal(serviceProjection(4500,10000,100).estimated_days,55);assert.equal(serviceProjection(12000,10000,100).estimated_days,0);assert.throws(()=>serviceProjection(1,2,0));});
+test('public intelligence endpoints validate requests without enabling mutations',async()=>{const {server:app,db}=createApp({showcase:true});await new Promise(r=>app.listen(0,'127.0.0.1',r));try{const base=`http://127.0.0.1:${app.address().port}`;const r=await fetch(base+'/api/intelligence/demand?city=Noida&category=SUV&start=2026-12-09');assert.equal(r.status,200);assert.equal((await r.json()).days.length,7);assert.equal((await fetch(base+'/api/intelligence/service?mileage=1&serviceAt=2')).status,400);assert.equal((await fetch(base+'/api/intelligence/demand',{method:'POST'})).status,403);}finally{await new Promise(r=>app.close(r));db.close();}});

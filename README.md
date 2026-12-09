@@ -1,4 +1,4 @@
-# DriveSphere — Portfolio Edition 1.1
+# DriveSphere — Portfolio Edition 2.0
 
 **Car rental marketplace, fleet operations and intelligent mobility platform.**
 
@@ -6,7 +6,7 @@ Independent evolution of a second-year team mini-project. DriveSphere is a separ
 
 ## Public showcase
 
-Run `npm run start:showcase` for an isolated, read-only sample marketplace. It supports vehicle search, date-based quotes and smart matching but blocks login, private reads and all data mutations on the server. The full local demo remains available with `DEMO_MODE=1 npm start` (PowerShell: set `$env:DEMO_MODE = '1'` first). See [deployment instructions](docs/DEPLOYMENT.md). A live hosting URL is not yet configured.
+Run `npm run start:showcase` for an isolated, read-only sample marketplace. It supports vehicle search, date-based quotes and smart matching but blocks login, private reads and all data mutations on the server. The full local demo remains available with `DEMO_MODE=1 npm start` (PowerShell: set `$env:DEMO_MODE = '1'` first). See [deployment instructions](docs/DEPLOYMENT.md). Public showcase: https://drivesphere-4nwf.onrender.com (deployment status must be verified after each release).
 
 ## What works
 
@@ -66,3 +66,9 @@ See [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md) and [API co
 ## v1.3 — TypeScript migration foundation
 
 Marketplace sorting, shortlist selection, currency formatting and comparison rows now live in `frontend/catalogue.ts`. Strict TypeScript 5.8.3 compiles this module to the committed `public/catalogue.js`. The server explicitly serves that asset. To regenerate it without adding runtime dependencies, run `npm exec --yes --package=typescript@5.8.3 -- tsc -p tsconfig.json`. CI checks that the generated file matches the source. The existing deployment command and database remain unchanged. React, Express and PostgreSQL are not part of this incremental release.
+
+## Final portfolio release scope (2.0)
+
+This consolidated edition retains the Node HTTP / SQLite / browser JavaScript architecture with a strict TypeScript catalogue module. It adds an Intelligence Lab: a deterministic linear regression trained on 3,600 synthetic samples and evaluated on 780 chronological holdout samples (MAE 3.18 versus constant-mean baseline 10.50 index points), and an odometer-based service planning calculator. These are illustrative results, not evidence of real-world forecasting accuracy. No AI API, live payment gateway, real GPS device or paid hosting is required. The recommendation engine remains rule-based.
+
+Validation at packaging: 26 Node tests passed, syntax checks passed, and strict TypeScript compilation passed. New browser scenarios are configured for remote CI, not locally verified. React, Express, PostgreSQL, Prisma, Tailwind, a generative assistant, genuine failure prediction and real payment integration are not implemented. Do not advertise them as implemented. This is a portfolio demo, not a production service.
