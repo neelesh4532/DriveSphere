@@ -1,3 +1,4 @@
+import { demandForecast, serviceProjection } from './intelligence.js';
 import { createServer } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -36,13 +37,15 @@ export function createApp({db,showcase=process.env.SHOWCASE_MODE==='1'}={}){
       if(m==='GET'&&staticFiles[p]){const [file,type]=staticFiles[p];const data=await readFile(new URL(file,publicRoot));res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache'});return res.end(data);}
       // Fail closed: explicitly allow only the public catalogue and metadata in showcase mode.
       if(showcase){
-        const allowed=m==='GET'&&(['/api/health','/api/config','/api/me','/api/vehicles','/api/recommendations'].includes(p)||/^\/api\/vehicles\/\d+\/quote$/.test(p));
+        const allowed=m==='GET'&&(['/api/health','/api/config','/api/me','/api/vehicles','/api/recommendations','/api/intelligence/demand','/api/intelligence/service'].includes(p)||/^\/api\/vehicles\/\d+\/quote$/.test(p));
         assert(allowed,403,'Public showcase is read-only. Run the local demo for account and rental workflows.');
       }
       if(!['GET','HEAD','OPTIONS'].includes(m)){assert(req.headers['sec-fetch-site']!=='cross-site',403,'Cross-site requests are blocked.');if(req.headers.origin){let origin;try{origin=new URL(req.headers.origin);}catch{throw new AppError(403,'Invalid origin.');}assert(origin.host===req.headers.host,403,'Cross-site requests are blocked.');}}
       const user=showcase?null:currentUser(db,req);
       if(m==='GET'&&p==='/api/health')return json(res,200,{status:'ok',version:pkg.version,storage:showcase?'sqlite-memory':'sqlite',mode:showcase?'showcase':'workspace'});
       if(m==='GET'&&p==='/api/config')return json(res,200,{demo,showcase,payments:'simulation',telemetry:'simulation',recommendations:'rules',version:pkg.version});
+      if(m==='GET'&&p==='/api/intelligence/demand')return json(res,200,demandForecast(u.searchParams.get('city'),u.searchParams.get('category'),u.searchParams.get('start')));
+      if(m==='GET'&&p==='/api/intelligence/service'){const keys=['mileage','serviceAt','dailyKm'];assert(keys.every(k=>u.searchParams.has(k)&&u.searchParams.get(k).trim()!==''),400,'All service inputs are required.');return json(res,200,serviceProjection(...keys.map(k=>Number(u.searchParams.get(k)))));}
       if(m==='GET'&&p==='/api/me')return json(res,200,{user:user||null});
       if(m==='POST'&&(p==='/api/register'||p==='/api/login')){
         const now=Date.now(),ip=req.socket.remoteAddress;for(const [k,v] of attempts)if(v.until<now)attempts.delete(k);

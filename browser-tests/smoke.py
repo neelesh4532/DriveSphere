@@ -114,9 +114,14 @@ def main():
             expect(page.locator('#compare-content')).to_contain_text('Refundable deposit')
             page.get_by_role('button', name='Close comparison').click()
             expect(page.locator('#compare-dialog')).to_be_hidden()
-            page.locator('.smart-panel summary').click()
+            page.locator('summary').filter(has_text='Smart match').click()
             page.get_by_role('button', name='Smart match', exact=True).click()
             expect(page.locator('#vehicle-count')).to_contain_text('ranked by preference')
+            page.locator('summary').filter(has_text='Intelligence lab').click()
+            page.get_by_role('button', name='Forecast seven days').click()
+            expect(page.locator('#forecast-result progress')).to_have_count(7)
+            page.get_by_role('button', name='Estimate service date').click()
+            expect(page.locator('#service-result')).to_contain_text('55 days')
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Horizontal overflow on mobile'
             assert not errors, errors
             page.close()

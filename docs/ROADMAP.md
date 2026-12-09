@@ -24,3 +24,7 @@ This repository is independent from ReelGenAI. Preserve meaningful commit histor
 ## v1.1 — public showcase and browser verification
 
 Implemented read-only, in-memory public showcase, dedicated isolation API tests and Playwright CI smoke suite. The public website is not deployed yet. Browser execution must be confirmed remotely; full interactive workflows remain local. Future scalable architecture and genuine learned AI remain separate milestones.
+
+## Consolidated portfolio scope
+
+Version 2.0 closes the currently deliverable zero-cost portfolio scope. Deferred work: React/Express/PostgreSQL/Prisma migration, real-market data, generative AI and external payment/telemetry integration. These require dependency access, appropriate datasets, credentials and separate validation.

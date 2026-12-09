@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "DriveSphere API",
-    "version": "1.1.0",
+    "version": "2.0.0",
     "description": "Local portfolio edition. Payments and location events are simulated. Monetary values use integer paise. Public showcase mode exposes only public catalogue, recommendations, quotes and metadata; private and mutating API requests receive 403."
   },
   "servers": [
@@ -1461,6 +1461,84 @@
             }
           }
         ]
+      }
+    },
+    "/api/intelligence/demand": {
+      "get": {
+        "summary": "Synthetic-data demand forecast",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Demonstration result"
+          },
+          "400": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/api/intelligence/service": {
+      "get": {
+        "summary": "Odometer service planning",
+        "parameters": [
+          {
+            "name": "mileage",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "serviceAt",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "dailyKm",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Demonstration result"
+          },
+          "400": {
+            "description": "Invalid input"
+          }
+        }
       }
     }
   }

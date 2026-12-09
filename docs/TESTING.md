@@ -26,3 +26,7 @@ python browser-tests/smoke.py
 ```
 
 The authoring environment has managed Chromium restrictions and cannot validate this browser run. Syntax checks and API tests pass; the browser CI job must pass on GitHub before claiming browser verification. The suite uses fictional seeded accounts only, not real records.
+
+## 2.0 validation
+
+26 Node tests pass, including fitted synthetic-model holdout improvement, deterministic bounded forecasts, service estimates and read-only API restrictions. Browser CI adds seven-day forecast and service-plan checks; confirm these remotely before merging.
