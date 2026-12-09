@@ -32,5 +32,19 @@ export function openDb(path = 'drivesphere.db', demo = false) {
       db.exec('COMMIT');
     } catch (e) { db.exec('ROLLBACK'); throw e; }
   }
+  // Additive schema migration: preserves existing v0.1 users, vehicles and bookings.
+  db.exec(`BEGIN IMMEDIATE;
+    CREATE TABLE IF NOT EXISTS owner_requests(id INTEGER PRIMARY KEY,user_id INTEGER UNIQUE NOT NULL REFERENCES users(id),business TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE IF NOT EXISTS vehicle_profiles(vehicle_id INTEGER PRIMARY KEY REFERENCES vehicles(id),approval TEXT NOT NULL DEFAULT 'approved' CHECK(approval IN ('pending','approved','rejected')),mileage_km INTEGER NOT NULL DEFAULT 0 CHECK(mileage_km>=0),service_at_km INTEGER NOT NULL DEFAULT 10000,home_lat REAL,home_lon REAL,radius_km REAL NOT NULL DEFAULT 20);
+    CREATE TABLE IF NOT EXISTS rental_state(booking_id INTEGER PRIMARY KEY REFERENCES bookings(id),stage TEXT NOT NULL DEFAULT 'reserved' CHECK(stage IN ('reserved','picked_up','returned','cancelled')),deposit_paise INTEGER NOT NULL CHECK(deposit_paise>=0),pickup_km INTEGER,return_km INTEGER,damage_note TEXT NOT NULL DEFAULT '',picked_up_at TEXT,returned_at TEXT);
+    CREATE TABLE IF NOT EXISTS payment_ledger(id INTEGER PRIMARY KEY,booking_id INTEGER NOT NULL REFERENCES bookings(id),kind TEXT NOT NULL CHECK(kind IN ('rental_charge','deposit_charge','rental_refund','deposit_refund','owner_credit')),amount_paise INTEGER NOT NULL CHECK(amount_paise>=0),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(booking_id,kind));
+    CREATE TABLE IF NOT EXISTS audit_log(id INTEGER PRIMARY KEY,actor_id INTEGER REFERENCES users(id),action TEXT NOT NULL,entity_type TEXT NOT NULL,entity_id INTEGER NOT NULL,detail TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE IF NOT EXISTS telemetry(id INTEGER PRIMARY KEY,vehicle_id INTEGER NOT NULL REFERENCES vehicles(id),latitude REAL NOT NULL,longitude REAL NOT NULL,distance_km REAL NOT NULL,outside INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+    CREATE INDEX IF NOT EXISTS audit_entity ON audit_log(entity_type,entity_id,id);
+    CREATE INDEX IF NOT EXISTS telemetry_vehicle ON telemetry(vehicle_id,id);
+    INSERT OR IGNORE INTO vehicle_profiles(vehicle_id) SELECT id FROM vehicles;
+    INSERT OR IGNORE INTO rental_state(booking_id,stage,deposit_paise) SELECT id,CASE WHEN status='cancelled' THEN 'cancelled' ELSE 'reserved' END,CAST(ROUND(total_paise*0.2) AS INTEGER) FROM bookings;
+    PRAGMA user_version=2;
+    COMMIT;`);
   return db;
 }
