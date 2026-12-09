@@ -9,7 +9,7 @@ import { audit, vehicle, scopedVehicle, quote, reserve, listBookings, bookingAct
 
 const hash = v => createHash('sha256').update(v).digest('hex');
 const publicRoot = new URL('../public/',import.meta.url);
-const staticFiles = {'/':['index.html','text/html; charset=utf-8'],'/styles.css':['styles.css','text/css; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/openapi.json':['openapi.json','application/json; charset=utf-8']};
+const staticFiles = {'/':['index.html','text/html; charset=utf-8'],'/styles.css':['styles.css','text/css; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/catalogue.js':['catalogue.js','text/javascript; charset=utf-8'],'/openapi.json':['openapi.json','application/json; charset=utf-8']};
 const json = (res,status,data) => {res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
 async function body(req){
   assert(req.headers['content-type']?.split(';')[0]==='application/json',415,'Use application/json.');
