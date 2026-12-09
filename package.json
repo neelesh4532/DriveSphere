@@ -1,6 +1,6 @@
 {
   "name": "drivesphere",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,7 +10,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test",
-    "check": "node --check src/server.js && node --check src/db.js && node --check src/domain.js && node --check src/operations.js && node --check public/app.js"
+    "check": "node --check src/server.js && node --check src/db.js && node --check src/domain.js && node --check src/operations.js && node --check public/app.js && node --check src/showcase.js",
+    "start:showcase": "node src/showcase.js"
   },
   "description": "Independent full-stack car rental and fleet management portfolio edition"
 }
