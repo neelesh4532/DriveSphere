@@ -14,3 +14,15 @@ Automated: `npm run check` and `npm test`. The test runner uses real HTTP reques
 - [ ] Push the feature branch and check CI in GitHub Actions; review before merging.
 
 No live payments, GPS, external model or production infrastructure are exercised.
+
+## v1.1 browser regression suite
+
+`browser-tests/smoke.py` launches fresh in-memory app instances; it does not modify your local workspace database. The browser CI job exercises desktop customer/owner/admin transitions, the simulated rental payment and pickup/return, statement download, audit visibility, and a mobile public showcase. The script requires Python 3.10+ and Playwright; installation is optional for normal Node application startup.
+
+```powershell
+python -m pip install playwright==1.51.0
+python -m playwright install chromium
+python browser-tests/smoke.py
+```
+
+The authoring environment has managed Chromium restrictions and cannot validate this browser run. Syntax checks and API tests pass; the browser CI job must pass on GitHub before claiming browser verification. The suite uses fictional seeded accounts only, not real records.
